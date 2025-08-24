@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no"/>
+  <title>Dog Story</title>
+  <style>
+    body {
+      margin: 0;
+      overflow: hidden;
+      background: url("Beachpetshop.jpg") center/cover no-repeat;
+      transition: background 2s ease;
+      height: 100vh;
+      width: 100vw;
+    }
+
+    #music { display: none; }
+
+    .dad, .dog {
+      position: absolute;
+      bottom: 0;
+      height: 30vh; /* responsive size */
+      max-height: 35vh;
+      object-fit: contain;
+    }
+
+    .dad {
+      right: 5vw;
+      z-index: 5;
+    }
+
+    .dog {
+      left: -40vw;
+      transition: left 6s linear;
+      z-index: 4;
+    }
+
+    .hidden { display: none; }
+
+    .fade-in { animation: fadein 2s forwards; }
+    .fade-out { animation: fadeout 2s forwards; }
+
+    @keyframes fadeout { to { opacity: 0; } }
+    @keyframes fadein { from { opacity: 0; } to { opacity: 1; } }
+
+    .speech {
+      position: absolute;
+      bottom: 35vh;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(255,255,255,0.9);
+      border-radius: 2vh;
+      padding: 1vh 2vh;
+      font-family: sans-serif;
+      font-size: 2.2vh;
+      max-width: 80%;
+      text-align: center;
+      opacity: 0;
+      transition: opacity 1s;
+      z-index: 10;
+      box-shadow: 0 0.5vh 1vh rgba(0,0,0,0.3);
+    }
+
+    #family-scene {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      top: 0; left: 0;
+      background: url("Beach.jpg") center/cover no-repeat;
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
+      gap: 2vw;
+      opacity: 0;
+      padding-bottom: 3vh;
+    }
+
+    #family-scene img { height: 25vh; max-height: 30vh; }
+
+    /* Animations */
+    .bounce { animation: bounce 1s infinite; }
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-3vh); }
+    }
+
+    .wave {
+      animation: wave 1s infinite;
+      transform-origin: bottom right;
+    }
+    @keyframes wave {
+      0% { transform: rotate(0deg); }
+      25% { transform: rotate(6deg); }
+      50% { transform: rotate(0deg); }
+      75% { transform: rotate(-6deg); }
+      100% { transform: rotate(0deg); }
+    }
+
+    /* Replay button */
+    #replay-btn {
+      position: absolute;
+      top: 2vh;
+      right: 2vw;
+      padding: 1.5vh 2.5vh;
+      font-size: 2.2vh;
+      font-family: sans-serif;
+      border: none;
+      border-radius: 1.5vh;
+      background: #ffcc00;
+      cursor: pointer;
+      box-shadow: 0 0.6vh 1.2vh rgba(0,0,0,0.3);
+      display: none;
+      transition: opacity 0.8s;
+    }
+
+    #replay-btn.show { display: block; opacity: 1; }
+  </style>
+</head>
+<body>
+  <!-- Background music -->
+  <audio id="music" autoplay loop playsinline>
+    <source src="Music.mp3" type="audio/mpeg">
+  </audio>
+
+  <!-- Dad waiting -->
+  <img src="Dad.jpg" class="dad">
+
+  <!-- Dogs -->
+  <img id="shepherd" src="Shepherd.jpg" class="dog">
+  <img id="bully" src="Americanbully.jpg" class="dog hidden">
+  <img id="doberman" src="Doberman.jpg" class="dog hidden">
+
+  <!-- Speech bubble -->
+  <div id="speech" class="speech"></div>
+
+  <!-- Family ending -->
+  <div id="family-scene">
+    <img id="dad-final" src="Dad.jpg">
+    <img id="bully-final" src="Americanbully.jpg">
+    <img id="shepherd-final" src="Shepherd.jpg">
+    <img id="doberman-final" src="Doberman.jpg">
+  </div>
+
+  <!-- Replay button -->
+  <button id="replay-btn">🔄 Replay</button>
+
+  <script>
+    const shepherd = document.getElementById("shepherd");
+    const bully = document.getElementById("bully");
+    const doberman = document.getElementById("doberman");
+    const familyScene = document.getElementById("family-scene");
+    const speech = document.getElementById("speech");
+    const replayBtn = document.getElementById("replay-btn");
+
+    const dadFinal = document.getElementById("dad-final");
+    const bullyFinal = document.getElementById("bully-final");
+    const shepherdFinal = document.getElementById("shepherd-final");
+    const dobermanFinal = document.getElementById("doberman-final");
+
+    const lines = {
+      shepherd: "Dad! I finally found you!",
+      bully: "Me too, I’m so happy to be here!",
+      doberman: "Now our family is complete!"
+    };
+
+    function showSpeech(text, duration=2000) {
+      speech.textContent = text;
+      speech.style.opacity = "1";
+      setTimeout(() => { speech.style.opacity = "0"; }, duration);
+    }
+
+    function walkDog(dog, nextDog, line, callback) {
+      dog.classList.remove("hidden");
+      setTimeout(() => { dog.style.left = "65vw"; }, 100);
+
+      setTimeout(() => { showSpeech(line); }, 6000);
+
+      setTimeout(() => {
+        dog.classList.add("hidden");
+        if (nextDog) {
+          walkDog(nextDog.el, nextDog.next, nextDog.line, callback);
+        } else { callback(); }
+      }, 8000);
+    }
+
+    function startStory() {
+      document.body.style.background = "url('Beachpetshop.jpg') center/cover no-repeat";
+      familyScene.style.opacity = 0;
+      replayBtn.style.display = "none";
+      replayBtn.classList.remove("show");
+
+      shepherd.style.left = "-40vw";
+      bully.style.left = "-40vw";
+      doberman.style.left = "-40vw";
+      shepherd.classList.remove("hidden");
+      bully.classList.add("hidden");
+      doberman.classList.add("hidden");
+
+      walkDog(
+        shepherd,
+        { el: bully, next: { el: doberman, next: null, line: lines.doberman }, line: lines.bully },
+        lines.shepherd,
+        () => {
+          document.body.classList.add("fade-out");
+          setTimeout(() => {
+            document.body.style.background = "url('Beach.jpg') center/cover no-repeat";
+            document.body.classList.remove("fade-out");
+            familyScene.classList.add("fade-in");
+
+            dadFinal.classList.add("wave");
+            bullyFinal.classList.add("bounce");
+            shepherdFinal.classList.add("bounce");
+            dobermanFinal.classList.add("bounce");
+
+            showSpeech("Swag Baba & Dawgs 🐾", 4000);
+
+            setTimeout(() => {
+              replayBtn.classList.add("show");
+            }, 4500);
+          }, 2000);
+        }
+      );
+    }
+
+    replayBtn.addEventListener("click", startStory);
+
+    startStory();
+  </script>
+</body>
+</html>
